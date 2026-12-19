@@ -44,6 +44,13 @@ struct ConnectionInfo {
   string args;
 }
 
+bool isHoneypotProcess(string cmdline) {
+  size_t argv0End = 0;
+  while (argv0End < cmdline.length && cmdline[argv0End] != '\0') ++argv0End;
+  if (argv0End == 0) return false;
+  return cmdline[0 .. argv0End] == "pv";
+}
+
 /**
  * 解析单个进程的连接信息
  * 逻辑：PID -> /proc/[pid]/fd -> socket inode -> /proc/net/tcp
@@ -54,18 +61,23 @@ ConnectionInfo getProcessDetails(string pidPath) {
   info.pid = pid;
 
   try {
-    // 获取进程参数和基础状态
-    info.args = readText(pidPath ~ "/cmdline").replace("\0", " ").strip;
+    auto cmdline = readText(pidPath ~ "/cmdline");
+    if (!isHoneypotProcess(cmdline)) return info;
+    info.args = cmdline.replace("\0", " ").strip;
     
     auto status = readText(pidPath ~ "/status");
     auto rssLine = status.splitLines.find!(l => l.startsWith("VmRSS:"));
     info.rss = rssLine.empty ? "0" : rssLine.front.split[1];
 
-    auto stat = readText(pidPath ~ "/stat").split;
-    // utime(14) + stime(15) 换算成 CPU 时间
-    info.cpuTime = (stat[13].to!long + stat[14].to!long).to!string;
-    // 进程运行时间
-    info.procTime = (getSystemUptime() - stat[21].to!long / hz).to!string();
+    // comm may contain spaces or ')'
+    auto statText = readText(pidPath ~ "/stat");
+    size_t commEnd = statText.length;
+    while (commEnd > 0 && statText[commEnd - 1] != ')') --commEnd;
+    if (commEnd == 0) throw new Exception("Malformed /proc stat: missing comm delimiter");
+    auto stat = statText[commEnd .. $].strip.split;
+    if (stat.length <= 19) throw new Exception("Malformed /proc stat: too few fields");
+    info.cpuTime = (stat[11].to!long + stat[12].to!long).to!string;
+    info.procTime = (getSystemUptime() - stat[19].to!long / hz).to!string();
 
     // 查找 socket inode
     string[] inodes;
@@ -154,7 +166,7 @@ void main() {
       if (!entry.isDir || !entry.name.baseName.all!isDigit) continue;
       
       auto cmdPath = entry.name ~ "/cmdline";
-      if (exists(cmdPath) && readText(cmdPath).canFind("pv")) {
+      if (exists(cmdPath) && isHoneypotProcess(readText(cmdPath))) {
         auto detail = getProcessDetails(entry.name);
         if (detail.ip !is null) rawBots ~= detail;
       }

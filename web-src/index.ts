@@ -15,8 +15,8 @@ interface StatusRes {
     city: string,
     country: string,
     isp: string,
-    latitude: number | string,
-    longitude: number | string,
+    latitude?: number | string,
+    longitude?: number | string,
   }
 };
 
@@ -120,13 +120,46 @@ const honeyIcon = L.divIcon({
 
 // init
 const myApp = new HoneypotMap('map');
-// add data
-(async function cb() {
+const REFRESH_INTERVAL_MS = 4 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 15 * 1000;
+const MAX_RETRY_DELAY_MS = 60 * 1000;
+let retryDelayMs = 5 * 1000;
+
+function isStatusRes(value: unknown): value is StatusRes {
+  if (typeof value !== 'object' || value === null || !('more' in value)) return false;
+  const more = value.more;
+  if (typeof more !== 'object' || more === null) return false;
+  return (!('latitude' in more) || typeof more.latitude === 'number' || typeof more.latitude === 'string')
+    && (!('longitude' in more) || typeof more.longitude === 'number' || typeof more.longitude === 'string');
+}
+
+async function refreshStatus() {
+  let nextDelayMs = REFRESH_INTERVAL_MS;
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    myApp.renderBots(await (await fetch('/cgi-bin/status')).json());
-    setTimeout(cb, 2.4e5); // refresh each 4min
+    const response = await fetch('/cgi-bin/status', {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`Status request failed: HTTP ${response.status}`);
+    }
+    const bots: unknown = await response.json();
+    if (!Array.isArray(bots) || !bots.every(isStatusRes)) {
+      throw new Error('Invalid status response: expected an array of bot records');
+    }
+
+    myApp.renderBots(bots as Array<StatusRes>);
+    retryDelayMs = 5 * 1000;
   } catch (e) {
     console.error(e);
-    setTimeout(cb, 1e3); // retry immediately
+    nextDelayMs = retryDelayMs;
+    retryDelayMs = Math.min(retryDelayMs * 2, MAX_RETRY_DELAY_MS);
+  } finally {
+    window.clearTimeout(timeoutId);
   }
-})();
+  window.setTimeout(refreshStatus, nextDelayMs);
+}
+
+refreshStatus();
