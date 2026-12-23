@@ -1,6 +1,9 @@
 cgi-bin/
 public/dist/
 node_modules/
+dist/
+honeypot-viewer-*.tar.zst*
+
 example.*
 *.swp
 *.o

@@ -22,6 +22,163 @@
     .leaflet-interactive {
       transition: filter 0.3s;
     }
+
+    .abuse-report-panel {
+      position: fixed;
+      z-index: 1000;
+      top: 12px;
+      right: 12px;
+      box-sizing: border-box;
+      width: min(420px, calc(100vw - 24px));
+      max-height: min(70vh, 620px);
+      overflow: auto;
+      padding: 12px;
+      border: 1px solid #888;
+      border-radius: 6px;
+      background: rgb(255 255 255 / 94%);
+      box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
+      font: 14px/1.35 sans-serif;
+    }
+
+    .abuse-report-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .abuse-report-panel h2,
+    .abuse-report-panel p {
+      margin: 0 0 6px;
+    }
+
+    .abuse-report-panel h2 {
+      margin: 0;
+      font-size: 1.1em;
+    }
+
+    .abuse-report-panel-toggle {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid #888;
+      border-radius: 4px;
+      background: #fff;
+      color: #222;
+      cursor: pointer;
+      font: 20px/1 sans-serif;
+    }
+
+    .abuse-report-panel-header .abuse-report-panel-toggle {
+      display: grid;
+      place-items: center;
+      margin: 0;
+    }
+
+    .abuse-report-panel.is-collapsed {
+      top: 0;
+      right: 0;
+      width: auto;
+      max-height: none;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .abuse-report-panel.is-collapsed h2 {
+      display: none;
+    }
+
+    .abuse-report-panel.is-collapsed .abuse-report-panel-toggle {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      margin: 0;
+      padding: 7px 7px 0 0;
+      border: 0;
+      border-radius: 0;
+      background: rgb(255 255 255 / 94%);
+      color: #263746;
+      clip-path: polygon(100% 0, 100% 100%, 0 0);
+      filter: drop-shadow(0 2px 4px rgb(0 0 0 / 28%));
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      font: 20px/1 sans-serif;
+    }
+
+    .abuse-report-panel.is-collapsed .abuse-report-panel-toggle:hover {
+      background: #eaf2f6;
+    }
+
+    .abuse-report-panel ol {
+      max-height: 160px;
+      overflow: auto;
+      margin: 6px 0;
+      padding-left: 24px;
+    }
+
+    .abuse-report-panel label,
+    .abuse-report-panel input,
+    .abuse-report-panel textarea,
+    .abuse-report-panel button,
+    .abuse-report-panel span,
+    .abuse-report-panel small {
+      display: block;
+      margin-top: 6px;
+    }
+
+    .abuse-report-panel input,
+    .abuse-report-panel textarea {
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    .abuse-report-panel textarea {
+      resize: vertical;
+    }
+
+    .abuse-report-panel span {
+      color: #555;
+      font-size: 0.85em;
+    }
+
+    .abuse-report-popup {
+      min-width: 280px;
+    }
+
+    .abuse-report-popup pre {
+      max-height: 180px;
+      overflow: auto;
+    }
+
+    .abuse-report-popup label,
+    .abuse-report-popup input,
+    .abuse-report-popup textarea,
+    .abuse-report-popup button,
+    .abuse-report-popup span {
+      display: block;
+      margin-top: 6px;
+    }
+
+    .abuse-report-popup input,
+    .abuse-report-popup textarea {
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    .abuse-report-popup textarea {
+      resize: vertical;
+    }
+
+    .abuse-report-popup span {
+      color: #a00;
+      font-size: 0.85em;
+    }
   </style>
 </head>
 <body>

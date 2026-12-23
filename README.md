@@ -2,68 +2,27 @@
 
 - A simple viewer based on Leaflet.js for custom honeypot 🍯
 
-## Requirement
-
-- Backend
-  - Runtime: GNU/Linux Distrubtion (eg. Debian), libcurl, HTTP CGI Server (eg. Nginx + FastCGI)
-  - Development: D Compiler (LDC or DMD, not support GDC), C Compiler (e.g. GCC), Libcap
-- Frontend
-  - Runtime: Modern WWW Browser (e.g. Firefox)
-  - Development: Node.js, NPM
-- Datasource
-  - Custom honeypot: each connection binded to a process with argv0 `pv`
-
 ## Build
 
-### Backend
+Requirements: Node.js/npm, LDC, a C linker, LLVM LTO tools, and `strip`.
 
-#### Custom
-
-```shell
-sed -iE 's/apt\s.+//g' build-cgi.sh
-./build-cgi.sh
+```sh
+npm ci
+npm run build
 ```
 
-#### Podman
+`./build.sh` supports `all`, `web`, `cgi`, `package`, `doctor`, and `clean`. The CGI build is stripped with `strip --strip-all`; use `LTO=0` if full LTO is unsupported. On Debian/Ubuntu or Alpine, `./build.sh cgi --install-deps` installs backend build dependencies (root required).
 
-The backend is designed for "cross build" in Podman originally. You can run the following script.
-
-```shell
-podman run --rm -it \
---platform linux/amd64 \
--v $(pwd):/src:Z \
--w /src \
-debian:stable-slim /bin/bash
-```
-
-Then in the container. This will automatically install all dependencies and generate binaries.
-
-```shell
-./build-cgi.sh
-```
-
-The `setcap` command should be run on the production machine. That line of script is just an example.
-
-### Frontend
-
-Usually no more actions are required.
-
-```shell
-nvm use
-npm run build:web
-```
-
-### Package
-
-This is just a quick wrapper for `tar`. You may copy the output by yourself.
-
-```shell
-npm run package
-```
+To create a deployment archive, run `npm run package`. Set `BUILD_OUTPUT_DIR` to change its output directory.
 
 ## Install
 
 You may need to rerun `setcap` for the binaries in `cgi-bin` on production machine.
+
+```sh
+sudo setcap cap_sys_ptrace,cap_dac_read_search=ep /path/to/cgi-bin/status
+getcap /path/to/cgi-bin/status
+```
 
 Example configuration file for Nginx.
 
@@ -97,3 +56,7 @@ server {
 ## Contributing
 
 Licensed under GNU GPL v3. PR welcome~
+
+## See also
+
+<https://sess.moe/posts/2026/honeypot-from-nft-to-osm/>

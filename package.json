@@ -6,9 +6,12 @@
     "leaflet": "^1.9.4"
   },
   "scripts": {
+    "build": "./build.sh all",
     "build:web": "esbuild web-src/index.ts --bundle --outfile=public/dist/bundle.js --format=esm --minify --sourcemap",
     "dev:web": "esbuild web-src/index.ts --bundle --outfile=public/dist/bundle.js --format=esm --minify --servedir=public --sourcemap",
-    "build:cgi": "./build-cgi.sh",
-    "package": "tar --zstd -cvf honeypotviewer.tsr.zst cgi-bin public"
+    "build:cgi": "./build.sh cgi",
+    "package": "./build.sh package",
+    "doctor": "./build.sh doctor",
+    "clean": "./build.sh clean"
   }
 }
